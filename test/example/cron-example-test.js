@@ -2,6 +2,21 @@ const later = require('../..');
 const should = require('should');
 
 describe('Cron Examples', function () {
+  it('fires once when either or both restricted day fields match', function () {
+    later.date.UTC();
+
+    const sched = later.schedule(later.parse.cron('30 4 1,10 JAN MON'));
+    const start = new Date('2024-01-01T00:00:00Z');
+    const end = new Date('2024-02-02T00:00:00Z');
+    // January 1 is also a Monday. January 10 is a Wednesday.
+    const expected = [1, 8, 10, 15, 22, 29].map(
+      (day) => new Date(Date.UTC(2024, 0, day, 4, 30))
+    );
+
+    sched.next(10, start, end).should.eql(expected);
+    sched.prev(10, end, start).should.eql(expected.reverse());
+  });
+
   it('Fire at 12pm (noon) every day', function () {
     later.date.UTC();
 
