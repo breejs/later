@@ -470,6 +470,26 @@ describe('Parse Cron', function () {
     });
   });
 
+  describe('day of month and day of week', function () {
+    it('keeps the time, month and year on both alternatives', function () {
+      const p = parse('5 30 4 15 JAN MON-FRI 2024', true);
+      const common = { s: [5], m: [30], h: [4], M: [1], Y: [2024] };
+      p.schedules.should.eql([
+        { ...common, D: [15] },
+        { ...common, d: [2, 3, 4, 5, 6] }
+      ]);
+    });
+
+    it('keeps stepped wildcards as constraints on the other day field', function () {
+      parse('0 0 */10 * MON').schedules.should.eql([
+        { s: [0], m: [0], h: [0], D: [1, 11, 21, 31], d: [2] }
+      ]);
+      parse('0 0 15 * */3').schedules.should.eql([
+        { s: [0], m: [0], h: [0], D: [15], d: [1, 4, 7] }
+      ]);
+    });
+  });
+
   describe('years', function () {
     it('should parse asterisk to mean any value', function () {
       const p = parse('0 0 0 0 0 0 *', true);
